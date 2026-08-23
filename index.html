@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sabzi Mandi — Farm to Home on Blockchain</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --bg: #0a0f0a;
+    --bg-elevated: #111a11;
+    --card: #152015;
+    --card-hover: #1a2b1a;
+    --border: #243324;
+    --fg: #e8f0e8;
+    --fg-muted: #7a9a7a;
+    --accent: #d4a017;
+    --accent-glow: rgba(212, 160, 23, 0.3);
+    --green-bright: #22c55e;
+    --green-dim: #166534;
+    --red: #ef4444;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5 { font-family: 'Space Grotesk', sans-serif; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--fg-muted); }
+
+  /* Hero Canvas */
+  #hero-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Gradient blobs */
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.15;
+    animation: blobFloat 20s ease-in-out infinite;
+  }
+  .blob-1 { width: 600px; height: 600px; background: var(--green-bright); top: -200px; left: -100px; }
+  .blob-2 { width: 400px; height: 400px; background: var(--accent); bottom: -100px; right: -50px; animation-delay: -7s; }
+  .blob-3 { width: 300px; height: 300px; background: #065f46; top: 50%; left: 50%; animation-delay: -14s; }
+
+  @keyframes blobFloat {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -40px) scale(1.05); }
+    66% { transform: translate(-20px, 20px) scale(0.95); }
+  }
+
+  /* Chain link animation */
+  .chain-link {
+    display: inline-block;
+    width: 12px; height: 12px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    position: relative;
+    animation: chainPulse 2s ease-in-out infinite;
+  }
+  .chain-link::after {
+    content: '';
+    position: absolute;
+    right: -18px; top: 50%;
+    transform: translateY(-50%);
+    width: 14px; height: 2px;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+  .chain-link:last-child::after { display: none; }
+  .chain-link:nth-child(2) { animation-delay: 0.3s; }
+  .chain-link:nth-child(3) { animation-delay: 0.6s; }
+  .chain-link:nth-child(4) { animation-delay: 0.9s; }
+  .chain-link:nth-child(5) { animation-delay: 1.2s; }
+
+  @keyframes chainPulse {
+    0%, 100% { opacity: 0.3; transform: scale(0.9); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+
+  /* Card styles */
+  .produce-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+  }
+  .produce-card:hover {
+    background: var(--card-hover);
+    border-color: var(--green-dim);
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 30px rgba(34,197,94,0.05);
+  }
+  .produce-card .card-img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  .produce-card:hover .card-img {
+    transform: scale(1.05);
+  }
+
+  /* Badge */
+  .badge-organic {
+    background: linear-gradient(135deg, #166534, #22c55e);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .badge-blockchain {
+    background: linear-gradient(135deg, #92400e, var(--accent));
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--green-dim), var(--green-bright));
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Space Grotesk', sans-serif;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent, rgba(255,255,255,0.1));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .btn-primary:hover::before { opacity: 1; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(34,197,94,0.3); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  .btn-accent {
+    background: linear-gradient(135deg, #92400e, var(--accent));
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .btn-accent:hover { transform: translateY(-2px); box-shadow: 0 8px 25px var(--accent-glow); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--fg);
+    border: 1px solid var(--border);
+    padding: 10px 24px;
+    border-radius: 12px;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .btn-outline:hover {
+    border-color: var(--green-bright);
+    background: rgba(34,197,94,0.05);
+  }
+
+  /* Wallet card */
+  .wallet-card {
+    background: linear-gradient(145deg, #1a2e1a, #0f1a0f);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .wallet-card::before {
+    content: '';
+    position: absolute;
+    top: -50%; right: -30%;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(212,160,23,0.08), transparent 70%);
+    pointer-events: none;
+  }
+
+  /* Transaction row */
+  .tx-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    transition: background 0.2s;
+  }
+  .tx-row:hover { background: rgba(255,255,255,0.02); }
+
+  /* Toast */
+  .toast-container {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .toast {
+    padding: 14px 20px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 300px;
+    max-width: 420px;
+    animation: toastIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(12px);
+    border: 1px solid;
+  }
+  .toast-success {
+    background: rgba(22, 101, 52, 0.85);
+    border-color: #22c55e;
+    color: #bbf7d0;
+  }
+  .toast-info {
+    background: rgba(30, 58, 95, 0.85);
+    border-color: #38bdf8;
+    color: #bae6fd;
+  }
+  .toast-warning {
+    background: rgba(120, 53, 15, 0.85);
+    border-color: var(--accent);
+    color: #fef3c7;
+  }
+  .toast-exit { animation: toastOut 0.3s ease forwards; }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(60px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes toastOut {
+    from { opacity: 1; transform: translateX(0); }
+    to { opacity: 0; transform: translateX(60px); }
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(6px);
+    z-index: 8000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.25s ease;
+    padding: 20px;
+  }
+  .modal-box {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    max-width: 500px;
+    width: 100%;
+    animation: modalIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.92) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+  /* Smart contract animation */
+  .sc-step {
+    opacity: 0.3;
+    transition: all 0.5s ease;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+  }
+  .sc-step.active {
+    opacity: 1;
+    background: rgba(34,197,94,0.05);
+    border-color: var(--green-dim);
+  }
+  .sc-step.done {
+    opacity: 0.7;
+    border-color: var(--green-dim);
+  }
+  .sc-step .step-icon {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    transition: all 0.4s ease;
+    background: var(--card);
+    border: 2px solid var(--border);
+    color: var(--fg-muted);
+  }
+  .sc-step.active .step-icon {
+    background: var(--green-bright);
+    border-color: var(--green-bright);
+    color: white;
+    box-shadow: 0 0 20px rgba(34,197,94,0.4);
+  }
+  .sc-step.done .step-icon {
+    background: var(--green-dim);
+    border-color: var(--green-bright);
+    color: var(--green-bright);
+  }
+
+  /* Stat counter */
+  .stat-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 2.5rem;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--fg), var(--green-bright));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Farmer avatar */
+  .farmer-avatar {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    object-fit: cover;
+  }
+
+  /* Cart badge */
+  .cart-badge {
+    position: absolute;
+    top: -6px; right: -6px;
+    width: 20px; height: 20px;
+    background: var(--red);
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    animation: popIn 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+  }
+  @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+
+  /* Section reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Quantity control */
+  .qty-btn {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--fg);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+  .qty-btn:hover { border-color: var(--green-bright); background: var(--card-hover); }
+
+  /* Tab */
+  .tab-btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--fg-muted);
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .tab-btn:hover { color: var(--fg); }
+  .tab-btn.active {
+    background: var(--card);
+    border-color: var(--border);
+    color: var(--fg);
+  }
+
+  /* Filter chip */
+  .filter-chip {
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--fg-muted);
+  }
+  .filter-chip:hover, .filter-chip.active {
+    background: var(--green-dim);
+    border-color: var(--green-bright);
+    color: #bbf7d0;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--green-dim), var(--green-bright));
+    transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Floating particles */
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: particleFloat linear infinite;
+  }
+  @keyframes particleFloat {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* Nav */
+  .nav-glass {
+    background: rgba(10, 15, 10, 0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Glow line */
+  .glow-line {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--green-bright), var(--accent), transparent);
+    opacity: 0.6;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .stat-value { font-size: 1.8rem; }
+    .modal-box { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navigation -->
+<nav class="nav-glass fixed top-0 left-0 right-0 z-50">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="#" class="flex items-center gap-3 no-underline">
+      <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--green-dim),var(--green-bright));display:flex;align-items:center;justify-content:center;">
+        <i class="fa-solid fa-leaf text-white text-lg"></i>
+      </div>
+      <span class="text-xl font-bold" style="font-family:'Space Grotesk',sans-serif;color:var(--fg);">Sabzi <span style="color:var(--accent);">Mandi</span></span>
+    </a>
+
+    <div class="hidden md:flex items-center gap-6">
+      <a href="#marketplace" class="text-sm no-underline" style="color:var(--fg-muted);transition:color 0.2s;" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--fg-muted)'">Marketplace</a>
+      <a href="#how-it-works" class="text-sm no-underline" style="color:var(--fg-muted);transition:color 0.2s;" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--fg-muted)'">How It Works</a>
+      <a href="#farmers" class="text-sm no-underline" style="color:var(--fg-muted);transition:color 0.2s;" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--fg-muted)'">Farmers</a>
+      <a href="#wallet" class="text-sm no-underline" style="color:var(--fg-muted);transition:color 0.2s;" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--fg-muted)'">Wallet</a>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <button id="connectWalletBtn" class="btn-accent text-sm" onclick="connectWallet()">
+        <i class="fa-solid fa-wallet mr-2"></i>Connect Wallet
+      </button>
+      <button class="relative p-2" style="background:none;border:none;color:var(--fg);cursor:pointer;" onclick="openCart()" aria-label="Shopping Cart">
+        <i class="fa-solid fa-cart-shopping text-lg"></i>
+        <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<header class="relative min-h-screen flex items-center overflow-hidden" style="padding-top:80px;">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <canvas id="hero-canvas"></canvas>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-6 w-full grid lg:grid-cols-2 gap-16 items-center">
+    <div>
+      <div class="flex items-center gap-2 mb-6">
+        <div class="chain-link"></div>
+        <div class="chain-link"></div>
+        <div class="chain-link"></div>
+        <div class="chain-link"></div>
+        <div class="chain-link"></div>
+      </div>
+      <h1 class="text-5xl lg:text-7xl font-bold leading-tight mb-6" style="letter-spacing:-2px;">
+        Farm Fresh.<br>
+        <span style="background:linear-gradient(135deg,var(--green-bright),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Blockchain</span> Secured.
+      </h1>
+      <p class="text-lg mb-8 max-w-lg" style="color:var(--fg-muted);line-height:1.7;">
+        Buy directly from local farmers with zero middlemen. Every transaction is verified on-chain with दाना tokens — transparent, fair, and immutable.
+      </p>
+      <div class="flex flex-wrap gap-4 mb-12">
+        <a href="#marketplace" class="btn-primary text-base px-8 py-3 no-underline inline-flex items-center gap-2">
+          <i class="fa-solid fa-store"></i> Browse Marketplace
+        </a>
+        <button class="btn-outline text-base px-8 py-3 inline-flex items-center gap-2" onclick="scrollToSection('how-it-works')">
+          <i class="fa-solid fa-play"></i> See How It Works
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-6">
+        <div>
+          <div class="stat-value" data-target="0">0</div>
+          <div class="text-xs mt-1" style="color:var(--fg-muted);">Active Farmers</div>
+        </div>
+        <div>
+          <div class="stat-value" data-target="0">0</div>
+          <div class="text-xs mt-1" style="color:var(--fg-muted);">K+ Transactions</div>
+        </div>
+        <div>
+          <div class="stat-value" data-target="0">0</div>
+          <div class="text-xs mt-1" style="color:var(--fg-muted);">% Middlemen</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero visual: floating product cards -->
+    <div class="hidden lg:block relative" style="height:520px;">
+      <div class="absolute top-0 right-0 w-72 produce-card" style="animation: float1 6s ease-in-out infinite; transform-origin: center;">
+        <div style="overflow:hidden;height:160px;">
+          <img src="https://cdn.phototourl.com/free/2026-08-22-a1907a25-fb9d-4639-bc8e-8f6a372952af.jpg" alt="Fresh Tomatoes" class="card-img">
+        </div>
+        <div class="p-4">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="badge-organic">Organic</span>
+          </div>
+          <h4 class="font-semibold text-sm">Desi Tomatoes</h4>
+          <div class="flex items-center justify-between mt-2">
+            <span style="color:var(--accent);font-weight:700;font-family:'Space Grotesk';">4 दाना</span>
+            <span style="color:var(--fg-muted);font-size:12px;">per kg</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="absolute bottom-20 left-0 w-64 produce-card" style="animation: float2 7s ease-in-out infinite;">
+        <div style="overflow:hidden;height:140px;">
+          <img src="https://cdn.phototourl.com/free/2026-08-22-603e7ca6-0395-4653-aebb-ac6a6aa9e1ec.jpg" alt="Strawberries" class="card-img">
+        </div>
+        <div class="p-4">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="badge-organic">Organic</span>
+            <span class="badge-blockchain">On-Chain</span>
+          </div>
+          <h4 class="font-semibold text-sm">Strawberries</h4>
+          <div class="flex items-center justify-between mt-2">
+            <span style="color:var(--accent);font-weight:700;font-family:'Space Grotesk';">7 दाना</span>
+            <span style="color:var(--fg-muted);font-size:12px;">per basket</span>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Floating DANA token -->
+      <div class="absolute bottom-0 right-20 flex items-center gap-3 px-5 py-3 rounded-2xl" style="background:linear-gradient(135deg,#1a2e1a,#0f1a0f);border:1px solid var(--accent);animation: float2 5s ease-in-out infinite;">
+        <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#92400e,var(--accent));display:flex;align-items:center;justify-content:center;">
+          <i class="fa-solid fa-coins text-white text-sm"></i>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--fg-muted);">दाना Token</div>
+          <div style="font-weight:700;font-family:'Space Grotesk';color:var(--accent);">1 दाना = ₹10</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    @keyframes float1 { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-20px) rotate(1deg); } }
+    @keyframes float2 { 0%,100% { transform: translateY(0) rotate(1deg); } 50% { transform: translateY(-15px) rotate(-2deg); } }
+    @keyframes float3 { 0%,100% { transform: translateY(0) rotate(2deg); } 50% { transform: translateY(-25px) rotate(-1deg); } }
+  </style>
+</header>
+
+<div class="glow-line"></div>
+
+<!-- How It Works -->
+<section id="how-it-works" class="py-24 relative">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16 reveal">
+      <span class="text-xs font-semibold tracking-widest uppercase" style="color:var(--accent);">Decentralized Commerce</span>
+      <h2 class="text-4xl lg:text-5xl font-bold mt-3 mb-4" style="letter-spacing:-1px;">How Sabzi Mandi Works</h2>
+      <p class="max-w-2xl mx-auto" style="color:var(--fg-muted);">From farm to home in four trustless steps. No brokers, no hidden fees, no opaque supply chains.</p>
+    </div>
+
+    <div class="grid md:grid-cols-4 gap-6 reveal">
+      <div class="text-center p-6 rounded-2xl" style="background:var(--card);border:1px solid var(--border);">
+        <div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,var(--green-dim),var(--green-bright));display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+          <i class="fa-solid fa-seedling text-white text-2xl"></i>
+        </div>
+        <div class="text-xs font-bold mb-2" style="color:var(--accent);">STEP 01</div>
+        <h3 class="font-bold text-lg mb-2">Farmer Lists</h3>
+        <p class="text-sm" style="color:var(--fg-muted);">Farmers list produce with pricing in दाना tokens, including origin data and certifications.</p>
+      </div>
+      <div class="text-center p-6 rounded-2xl" style="background:var(--card);border:1px solid var(--border);">
+        <div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#1e3a5f,#38bdf8);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+          <i class="fa-solid fa-user text-white text-2xl"></i>
+        </div>
+        <div class="text-xs font-bold mb-2" style="color:var(--accent);">STEP 02</div>
+        <h3 class="font-bold text-lg mb-2">You Browse & Choose</h3>
+        <p class="text-sm" style="color:var(--fg-muted);">Explore verified listings. Check provenance, freshness data, and farmer ratings on-chain.</p>
+      </div>
+      <div class="text-center p-6 rounded-2xl" style="background:var(--card);border:1px solid var(--border);">
+        <div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#92400e,var(--accent));display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+          <i class="fa-solid fa-file-contract text-white text-2xl"></i>
+        </div>
+        <div class="text-xs font-bold mb-2" style="color:var(--accent);">STEP 03</div>
+        <h3 class="font-bold text-lg mb-2">Smart Contract Executes</h3>
+        <p class="text-sm" style="color:var(--fg-muted);">दाना tokens are held in escrow. The contract automatically releases payment on delivery confirmation.</p>
+      </div>
+      <div class="text-center p-6 rounded-2xl" style="background:var(--card);border:1px solid var(--border);">
+        <div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#7c2d12,#f97316);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+          <i class="fa-solid fa-truck-fast text-white text-2xl"></i>
+        </div>
+        <div class="text-xs font-bold mb-2" style="color:var(--accent);">STEP 04</div>
+        <h3 class="font-bold text-lg mb-2">Direct Delivery</h3>
+        <p class="text-sm" style="color:var(--fg-muted);">Farmer delivers fresh. You confirm receipt. Tokens release instantly. Everyone wins.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- Marketplace -->
+<section id="marketplace" class="py-24 relative">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4 reveal">
+      <div>
+        <span class="text-xs font-semibold tracking-widest uppercase" style="color:var(--accent);">Fresh & Verified</span>
+        <h2 class="text-4xl lg:text-5xl font-bold mt-3" style="letter-spacing:-1px;">Marketplace</h2>
+      </div>
+      <div class="flex flex-wrap gap-2" id="filterChips">
+        <button class="filter-chip active" data-filter="all" onclick="filterProducts('all', this)">All</button>
+        <button class="filter-chip" data-filter="vegetables" onclick="filterProducts('vegetables', this)">Vegetables</button>
+        <button class="filter-chip" data-filter="fruits" onclick="filterProducts('fruits', this)">Fruits</button>
+        <button class="filter-chip" data-filter="dairy" onclick="filterProducts('dairy', this)">Dairy</button>
+        <button class="filter-chip" data-filter="honey" onclick="filterProducts('honey', this)">Honey</button>
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 reveal" id="productGrid">
+      <!-- Products injected by JS -->
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- Farmers Section -->
+<section id="farmers" class="py-24 relative">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16 reveal">
+      <span class="text-xs font-semibold tracking-widest uppercase" style="color:var(--accent);">Verified Producers</span>
+      <h2 class="text-4xl lg:text-5xl font-bold mt-3 mb-4" style="letter-spacing:-1px;">Meet the Farmers</h2>
+      <p class="max-w-2xl mx-auto" style="color:var(--fg-muted);">Every farmer is identity-verified and their certifications are stored immutably on-chain.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 reveal" id="farmersGrid">
+      <!-- Farmers injected by JS -->
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- Wallet & Transactions -->
+<section id="wallet" class="py-24 relative">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16 reveal">
+      <span class="text-xs font-semibold tracking-widest uppercase" style="color:var(--accent);">Your Dashboard</span>
+      <h2 class="text-4xl lg:text-5xl font-bold mt-3 mb-4" style="letter-spacing:-1px;">Wallet & Transactions</h2>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-8 reveal">
+      <!-- Wallet Card -->
+      <div class="wallet-card lg:col-span-1">
+        <div class="flex items-center justify-between mb-6">
+          <span class="text-sm" style="color:var(--fg-muted);">Connected Wallet</span>
+          <span class="text-xs px-3 py-1 rounded-full" style="background:rgba(34,197,94,0.15);color:var(--green-bright);" id="walletStatus">Not Connected</span>
+        </div>
+        <div class="mb-2" style="font-family:'Space Grotesk';font-size:12px;color:var(--fg-muted);">दाना Balance</div>
+        <div class="flex items-baseline gap-2 mb-1">
+          <span id="balanceDisplay" style="font-family:'Space Grotesk';font-size:3rem;font-weight:700;color:var(--accent);line-height:1;">0.00</span>
+          <span style="color:var(--fg-muted);font-size:14px;">दाना</span>
+        </div>
+        <div class="text-sm mb-8" style="color:var(--fg-muted);">≈ <span id="usdValue">0</span>₹</div>
+
+        <div class="flex gap-3 mb-8">
+          <button class="btn-primary flex-1 text-sm" onclick="showBuyTokensModal()">
+            <i class="fa-solid fa-plus mr-1"></i> Buy दाना
+          </button>
+          <button class="btn-outline flex-1 text-sm" onclick="showSendTokensModal()">
+            <i class="fa-solid fa-paper-plane mr-1"></i> Send
+          </button>
+        </div>
+
+        <div>
+          <div class="text-xs mb-2" style="color:var(--fg-muted);">Wallet Address</div>
+          <div class="flex items-center gap-2 p-3 rounded-xl" style="background:rgba(0,0,0,0.3);border:1px solid var(--border);">
+            <code id="walletAddress" class="text-xs flex-1" style="color:var(--fg-muted);word-break:break-all;">Connect to view</code>
+            <button onclick="copyAddress()" style="background:none;border:none;color:var(--fg-muted);cursor:pointer;" aria-label="Copy address">
+              <i class="fa-regular fa-copy"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transaction History -->
+      <div class="lg:col-span-2">
+        <div class="flex items-center gap-4 mb-6">
+          <div class="tab-btn active" data-tab="all" onclick="filterTx('all', this)">All</div>
+          <div class="tab-btn" data-tab="purchases" onclick="filterTx('purchases', this)">Purchases</div>
+          <div class="tab-btn" data-tab="transfers" onclick="filterTx('transfers', this)">Transfers</div>
+          <div class="tab-btn" data-tab="rewards" onclick="filterTx('rewards', this)">Rewards</div>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden" style="background:var(--card);border:1px solid var(--border);">
+          <div id="txList" style="max-height:440px;overflow-y:auto;">
+            <!-- Transactions injected by JS -->
+          </div>
+          <div id="txEmpty" class="p-12 text-center" style="color:var(--fg-muted);">
+            <i class="fa-solid fa-receipt text-3xl mb-3" style="opacity:0.3;"></i>
+            <p class="text-sm">No transactions yet. Start shopping to see your history.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- Smart Contract Demo -->
+<section class="py-24 relative">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16 reveal">
+      <span class="text-xs font-semibold tracking-widest uppercase" style="color:var(--accent);">Transparency Engine</span>
+      <h2 class="text-4xl lg:text-5xl font-bold mt-3 mb-4" style="letter-spacing:-1px;">Smart Contract in Action</h2>
+      <p class="max-w-2xl mx-auto" style="color:var(--fg-muted);">Watch a simulated purchase flow through the Sabzi Mandi escrow contract. Every step is verifiable on-chain.</p>
+    </div>
+
+    <div class="max-w-2xl mx-auto reveal">
+      <div class="rounded-2xl p-8" style="background:var(--card);border:1px solid var(--border);">
+        <div class="flex items-center justify-between mb-8">
+          <div>
+            <div class="text-xs" style="color:var(--fg-muted);">Contract Address</div>
+            <code class="text-sm" style="color:var(--green-bright);">0x7a3F...e91D</code>
+          </div>
+          <button id="runContractBtn" class="btn-primary text-sm" onclick="runContractDemo()">
+            <i class="fa-solid fa-play mr-2"></i>Run Demo
+          </button>
+        </div>
+
+        <div class="space-y-3" id="scSteps">
+          <div class="sc-step flex items-center gap-4" data-step="0">
+            <div class="step-icon"><i class="fa-solid fa-lock"></i></div>
+            <div>
+              <div class="font-semibold text-sm">Initiate Escrow</div>
+              <div class="text-xs" style="color:var(--fg-muted);">Lock दाना tokens in contract custody</div>
+            </div>
+          </div>
+          <div class="sc-step flex items-center gap-4" data-step="1">
+            <div class="step-icon"><i class="fa-solid fa-check-double"></i></div>
+            <div>
+              <div class="font-semibold text-sm">Verify Listing</div>
+              <div class="text-xs" style="color:var(--fg-muted);">Validate product data & farmer signature</div>
+            </div>
+          </div>
+          <div class="sc-step flex items-center gap-4" data-step="2">
+            <div class="step-icon"><i class="fa-solid fa-truck"></i></div>
+            <div>
+              <div class="font-semibold text-sm">Await Delivery</div>
+              <div class="text-xs" style="color:var(--fg-muted);">Farmer notified, delivery in progress</div>
+            </div>
+          </div>
+          <div class="sc-step flex items-center gap-4" data-step="3">
+            <div class="step-icon"><i class="fa-solid fa-handshake"></i></div>
+            <div>
+              <div class="font-semibold text-sm">Confirm Receipt</div>
+              <div class="text-xs" style="color:var(--fg-muted);">Buyer confirms delivery quality</div>
+            </div>
+          </div>
+          <div class="sc-step flex items-center gap-4" data-step="4">
+            <div class="step-icon"><i class="fa-solid fa-coins"></i></div>
+            <div>
+              <div class="font-semibold text-sm">Release Funds</div>
+              <div class="text-xs" style="color:var(--fg-muted);">दाना tokens transferred to farmer wallet</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6" id="scLog" style="display:none;">
+          <div class="text-xs mb-2 font-semibold" style="color:var(--fg-muted);">Contract Log</div>
+          <div class="p-4 rounded-xl text-xs font-mono" style="background:rgba(0,0,0,0.4);border:1px solid var(--border);max-height:150px;overflow-y:auto;color:var(--green-bright);line-height:1.8;" id="scLogContent"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- Footer -->
+<footer class="py-16" style="background:var(--bg-elevated);">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="grid md:grid-cols-4 gap-10 mb-12">
+      <div>
+        <div class="flex items-center gap-3 mb-4">
+          <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--green-dim),var(--green-bright));display:flex;align-items:center;justify-content:center;">
+            <i class="fa-solid fa-leaf text-white"></i>
+          </div>
+          <span class="text-lg font-bold" style="font-family:'Space Grotesk';">Sabzi<span style="color:var(--accent);">Mandi</span></span>
+        </div>
+        <p class="text-sm" style="color:var(--fg-muted);line-height:1.7;">Decentralized farm-to-table marketplace. Fair prices for farmers, fresh food for everyone.</p>
+      </div>
+      <div>
+        <h4 class="font-semibold mb-4 text-sm" style="font-family:'Space Grotesk';">Platform</h4>
+        <ul class="space-y-2" style="list-style:none;">
+          <li><a href="#marketplace" class="text-sm no-underline" style="color:var(--fg-muted);transition:color 0.2s;" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--fg-muted)'">Marketplace</a></li>
+          <li><a href="#farmers" class="text-sm no-underline" style="color:var(--fg-muted);transition:color 0.2s;" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--fg-muted)'">Become a Farmer</a></li>
+          <li><a href="#wallet" class="text-sm no-underline" style="color:var(--fg-muted);transition:color 0.2s;" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--fg-muted)'">DANA Token</a></li>
+          <li><a href="#" class="text-sm no-underline" style="color:var(--fg-muted);transition:color 0.2s;" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--fg-muted)'">Governance</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-semibold mb-4 text-sm" style="font-family:'Space Grotesk';">Resources</h4>
+        <ul class="space-y-2" style="list-style:none;">
+          <li><a href="#" class="text-sm no-underline" style="color:var(--fg-muted);transition:color 0.2s;" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--fg-muted)'">Documentation</a></li>
+          <li><a href="#" class="text-sm no-underline" style="color:var(--fg-muted);transition:color 0.2s;" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--fg-muted)'">Smart Contract Audit</a></li>
+          <li><a href="#" class="text-sm no-underline" style="color:var(--fg-muted);transition:color 0.2s;" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--fg-muted)'">API Reference</a></li>
+          <li><a href="#" class="text-sm no-underline" style="color:var(--fg-muted);transition:color 0.2s;" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--fg-muted)'">Whitepaper</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-semibold mb-4 text-sm" style="font-family:'Space Grotesk';">Community</h4>
+        <div class="flex gap-3">
+          <a href="#" class="flex items-center justify-center" style="width:40px;height:40px;border-radius:10px;background:var(--card);border:1px solid var(--border);color:var(--fg-muted);transition:all 0.2s;text-decoration:none;" onmouseover="this.style.borderColor='var(--green-bright)';this.style.color='var(--green-bright)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--fg-muted)'" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+          <a href="#" class="flex items-center justify-center" style="width:40px;height:40px;border-radius:10px;background:var(--card);border:1px solid var(--border);color:var(--fg-muted);transition:all 0.2s;text-decoration:none;" onmouseover="this.style.borderColor='var(--green-bright)';this.style.color='var(--green-bright)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--fg-muted)'" aria-label="Discord"><i class="fa-brands fa-discord"></i></a>
+          <a href="#" class="flex items-center justify-center" style="width:40px;height:40px;border-radius:10px;background:var(--card);border:1px solid var(--border);color:var(--fg-muted);transition:all 0.2s;text-decoration:none;" onmouseover="this.style.borderColor='var(--green-bright)';this.style.color='var(--green-bright)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--fg-muted)'" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+          <a href="#" class="flex items-center justify-center" style="width:40px;height:40px;border-radius:10px;background:var(--card);border:1px solid var(--border);color:var(--fg-muted);transition:all 0.2s;text-decoration:none;" onmouseover="this.style.borderColor='var(--green-bright)';this.style.color='var(--green-bright)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--fg-muted)'" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
+        </div>
+      </div>
+    </div>
+    <div class="pt-8" style="border-top:1px solid var(--border);">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        <p class="text-xs" style="color:var(--fg-muted);">2026 Sabzi Mandi. Decentralized & Open Source.</p>
+        <div class="flex items-center gap-2 text-xs" style="color:var(--fg-muted);">
+          <span class="inline-block w-2 h-2 rounded-full" style="background:var(--green-bright);animation:pulse 2s infinite;"></span>
+          All systems operational
+        </div>
+      </div>
+    </div>
+  </div>
+  <style>@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }</style>
+</footer>
+
+<!-- Cart Modal -->
+<div id="cartModal" class="modal-overlay" style="display:none;" onclick="if(event.target===this)closeCart()">
+  <div class="modal-box" style="max-width:560px;">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="text-xl font-bold" style="font-family:'Space Grotesk';">Your Cart</h3>
+      <button onclick="closeCart()" style="background:none;border:none;color:var(--fg-muted);cursor:pointer;font-size:20px;" aria-label="Close cart"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="cartItems" style="max-height:350px;overflow-y:auto;"></div>
+    <div id="cartEmpty" class="py-12 text-center" style="color:var(--fg-muted);">
+      <i class="fa-solid fa-basket-shopping text-3xl mb-3" style="opacity:0.3;"></i>
+      <p class="text-sm">Your cart is empty</p>
+    </div>
+    <div id="cartFooter" style="display:none;" class="pt-6 mt-4" >
+      <div style="border-top:1px solid var(--border);padding-top:16px;">
+        <div class="flex justify-between items-center mb-4">
+          <span class="text-sm" style="color:var(--fg-muted);">Total</span>
+          <span id="cartTotal" style="font-family:'Space Grotesk';font-size:1.5rem;font-weight:700;color:var(--accent);">0 दाना</span>
+        </div>
+        <button class="btn-primary w-full py-3 text-base" onclick="checkout()">
+          <i class="fa-solid fa-file-contract mr-2"></i>Checkout with Smart Contract
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Buy Tokens Modal -->
+<div id="buyTokensModal" class="modal-overlay" style="display:none;" onclick="if(event.target===this)closeBuyTokens()">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="text-xl font-bold" style="font-family:'Space Grotesk';">Buy दाना Tokens</h3>
+      <button onclick="closeBuyTokens()" style="background:none;border:none;color:var(--fg-muted);cursor:pointer;font-size:20px;" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="mb-4">
+      <label class="text-sm block mb-2" style="color:var(--fg-muted);">Amount (₹)</label>
+      <input id="buyAmount" type="number" min="1" value="50" class="w-full p-3 rounded-xl text-sm" style="background:var(--card);border:1px solid var(--border);color:var(--fg);outline:none;font-family:'Space Grotesk';" onfocus="this.style.borderColor='var(--green-bright)'" onblur="this.style.borderColor='var(--border)'" oninput="updateBuyPreview()">
+    </div>
+    <div class="p-4 rounded-xl mb-6" style="background:rgba(0,0,0,0.2);border:1px solid var(--border);">
+      <div class="flex justify-between text-sm mb-2">
+        <span style="color:var(--fg-muted);">Rate</span>
+        <span>1 दाना = ₹10</span>
+      </div>
+      <div class="flex justify-between text-sm mb-2">
+        <span style="color:var(--fg-muted);">You receive</span>
+        <span id="buyPreview" style="color:var(--green-bright);font-weight:600;">500 दाना</span>
+      </div>
+      <div class="flex justify-between text-sm">
+        <span style="color:var(--fg-muted);">Network fee</span>
+        <span style="color:var(--fg-muted);">2₹ </span>
+      </div>
+    </div>
+    <button class="btn-primary w-full py-3" onclick="buyTokens()">
+      <i class="fa-solid fa-bolt mr-2"></i>Purchase दाना
+    </button>
+  </div>
+</div>
+
+<!-- Send Tokens Modal -->
+<div id="sendTokensModal" class="modal-overlay" style="display:none;" onclick="if(event.target===this)closeSendTokens()">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="text-xl font-bold" style="font-family:'Space Grotesk';">Send दाना</h3>
+      <button onclick="closeSendTokens()" style="background:none;border:none;color:var(--fg-muted);cursor:pointer;font-size:20px;" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="mb-4">
+      <label class="text-sm block mb-2" style="color:var(--fg-muted);">Recipient Address</label>
+      <input id="sendAddress" type="text" placeholder="0x..." class="w-full p-3 rounded-xl text-sm" style="background:var(--card);border:1px solid var(--border);color:var(--fg);outline:none;font-family:monospace;" onfocus="this.style.borderColor='var(--green-bright)'" onblur="this.style.borderColor='var(--border)'">
+    </div>
+    <div class="mb-6">
+      <label class="text-sm block mb-2" style="color:var(--fg-muted);">Amount (दाना)</label>
+      <input id="sendAmount" type="number" min="1" value="10" class="w-full p-3 rounded-xl text-sm" style="background:var(--card);border:1px solid var(--border);color:var(--fg);outline:none;font-family:'Space Grotesk';" onfocus="this.style.borderColor='var(--green-bright)'" onblur="this.style.borderColor='var(--border)'">
+    </div>
+    <button class="btn-primary w-full py-3" onclick="sendTokens()">
+      <i class="fa-solid fa-paper-plane mr-2"></i>Send Transaction
+    </button>
+  </div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const DANA_RATE = 10;
+
+const farmers = [
+  { id: 1, name: "Elena Vasquez", farm: "Sol y Tierra Farm", location: "Salinas Valley, CA", avatar: "https://picsum.photos/seed/farmer1/100/100.jpg", rating: "N/A", sales: 0, certified: true, specialty: "Heirloom vegetables", joined: "2026" },
+  { id: 2, name: "Marcus Chen", farm: "Chen Family Orchards", location: "Willamette Valley, OR", avatar: "https://picsum.photos/seed/farmer2/100/100.jpg", rating: "N/A", sales: 0, certified: true, specialty: "Stone fruits & berries", joined: "2026" },
+  { id: 3, name: "Sarah Okafor", farm: "Green Heritage Acres", location: "Athens, GA", avatar: "https://picsum.photos/seed/farmer3/100/100.jpg", rating: "N/A", sales: 0, certified: true, specialty: "Organic dairy & eggs", joined: "2026" },
+  { id: 4, name: "Javier Morales", farm: "Rio Grande Apiaries", location: "Taos, NM", avatar: "https://picsum.photos/seed/farmer4/100/100.jpg", rating: "N/A", sales: 0, certified: true, specialty: "Raw honey & beeswax", joined: "2026" },
+  { id: 5, name: "Yuki Tanaka", farm: "Mountain Grain Co.", location: "Hood River, OR", avatar: "https://picsum.photos/seed/farmer5/100/100.jpg", rating: "N/A", sales: 0, certified: true, specialty: "Ancient grains & flour", joined: "2026" },
+  { id: 6, name: "Amara Diallo", farm: "Savanna Roots", location: "Davis, CA", avatar: "https://picsum.photos/seed/farmer6/100/100.jpg", rating: "N/A", sales: 0, certified: false, specialty: "Tropical & exotic fruits", joined: "2026" }
+];
+
+const products = [
+  { id: 1, name: "Desi Tomatoes", category: "vegetables", price: 45, unit: "per kg", farmer: 1, image: "https://cdn.phototourl.com/free/2026-08-22-a1907a25-fb9d-4639-bc8e-8f6a372952af.jpg", organic: true, stock: 23, desc: "Sun-ripened, multi-colored heirloom variety" },
+  { id: 2, name: "Strawberries", category: "fruits", price: 78, unit: "per basket", farmer: 2, image: "https://cdn.phototourl.com/free/2026-08-22-603e7ca6-0395-4653-aebb-ac6a6aa9e1ec.jpg", organic: true, stock: 12, desc: "Hand-picked tiny woodland strawberries" },
+  { id: 3, name: "Paneer", category: "dairy", price: 92, unit: "per wheel", farmer: 3, image: "https://www.image2url.com/r2/default/images/1787413266501-991effb0-b3da-4f5c-b41f-2c349f3c47e4.jpg", organic: true, stock: 8, desc: "Artisanal soft goat cheese, aged 2 weeks" },
+  { id: 4, name: "Honey", category: "honey", price: 120, unit: "per jar", farmer: 4, image: "https://www.image2url.com/r2/default/images/1787413312039-0d5f8b58-e267-4785-b987-04b735ac1bf4.jpg", organic: true, stock: 30, desc: "Unfiltered, single-origin wildflower honey" },
+  { id: 5, name: "Potatoes", category: "vegetables", price: 38, unit: "per kg", farmer: 1, image: "https://www.image2url.com/r2/default/images/1787413359631-c5d93413-1dbf-4fc5-90d7-8acd526216c9.jpg", organic: true, stock: 45, desc: "Vibrant purple-fleshed sweet potatoes" },
+  { id: 6, name: "Grapes", category: "fruits", price: 65, unit: "per pint", farmer: 2, image: "https://www.image2url.com/r2/default/images/1787413387992-306b61d0-7f83-4767-b12f-da3c4782c016.jpg", organic: true, stock: 18, desc: "Old-variety blueberries, intense flavor" },
+  { id: 7, name: "Drumstick", category: "vegetables", price: 28, unit: "per dozen", farmer: 3, image: "https://www.image2url.com/r2/default/images/1787413419329-44f98d52-5c83-4443-9d65-5f8d4b9dd998.png", organic: true, stock: 50, desc: "Pasture-raised hens, deep orange yolks" },
+  { id: 8, name: "Bottle Gourd", category: "vegetables", price: 55, unit: "per 2kg", farmer: 5, image: "https://www.image2url.com/r2/default/images/1787413450651-23d5b3a2-baeb-44e5-a5af-2ec295e52438.webp", organic: true, stock: 35, desc: "Ancient grain flour, stone-milled fresh" },
+  { id: 9, name: "Oranges", category: "fruits", price: 340, unit: "per gram", farmer: 1, image: "https://www.image2url.com/r2/default/images/1787413491518-a47b6e18-6ce8-4284-8338-060ca96b9806.jpg", organic: false, stock: 5, desc: "Hand-harvested crocus stigmas, premium grade" },
+  { id: 10, name: "Mangoes", category: "fruits", price: 95, unit: "per 3pc", farmer: 6, image: "https://www.image2url.com/r2/default/images/1787413517535-a68a4533-17f1-46cc-855e-ec7643f986cb.jpg", organic: false, stock: 15, desc: "Imported Alphonso, perfectly ripened" },
+  { id: 11, name: "Lady Finger", category: "vegetables", price: 42, unit: "per kg", farmer: 5, image: "https://www.image2url.com/r2/default/images/1787413578109-194c045c-6575-4b7e-b2c6-1587004c0155.jpg", organic: true, stock: 60, desc: "Hulled raw buckwheat, nutrient-dense" },
+  { id: 12, name: "Spinach", category: "vegetables", price: 280, unit: "per 250g", farmer: 4, image: "https://cdn.phototourl.com/free/2026-08-22-6166a798-f544-4225-b64b-cd899a161d8a.png", organic: true, stock: 4, desc: "Premium medicinal-grade Manuka honey" }
+];
+
+// ==================== STATE ====================
+let state = {
+  walletConnected: false,
+  walletAddr: '',
+  balance: 0,
+  cart: [], // { productId, qty }
+  transactions: [],
+  currentFilter: 'all',
+  currentTxFilter: 'all'
+};
+
+// ==================== INIT ====================
+document.addEventListener('DOMContentLoaded', () => {
+  renderProducts();
+  renderFarmers();
+  renderTxList();
+  updateBuyPreview();
+  initHeroCanvas();
+  initScrollReveal();
+  animateCounters();
+});
+
+// ==================== HERO CANVAS (floating particles) ====================
+function initHeroCanvas() {
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  const PARTICLE_COUNT = 50;
+
+  function resize() {
+    canvas.width = canvas.parentElement.offsetWidth;
+    canvas.height = canvas.parentElement.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 2 + 0.5,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: (Math.random() - 0.5) * 0.4,
+      alpha: Math.random() * 0.4 + 0.1,
+      color: Math.random() > 0.7 ? '#d4a017' : '#22c55e'
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0) p.x = canvas.width;
+      if (p.x > canvas.width) p.x = 0;
+      if (p.y < 0) p.y = canvas.height;
+      if (p.y > canvas.height) p.y = 0;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Math.max(0.5, p.r), 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.alpha;
+      ctx.fill();
+    });
+
+    // Draw connections
+    ctx.globalAlpha = 1;
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(34, 197, 94, ${0.06 * (1 - dist / 120)})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ==================== SCROLL REVEAL ====================
+function initScrollReveal() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+}
+
+// ==================== COUNTER ANIMATION ====================
+function animateCounters() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const target = parseInt(el.dataset.target);
+        let current = 0;
+        const duration = 2000;
+        const step = target / (duration / 16);
+        function tick() {
+          current += step;
+          if (current >= target) {
+            el.textContent = target.toLocaleString();
+          } else {
+            el.textContent = Math.floor(current).toLocaleString();
+            requestAnimationFrame(tick);
+          }
+        }
+        tick();
+        observer.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('.stat-value[data-target]').forEach(el => observer.observe(el));
+}
+
+// ==================== TOAST ====================
+function showToast(message, type = 'success') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  const icons = { success: 'fa-check-circle', info: 'fa-info-circle', warning: 'fa-exclamation-triangle' };
+  toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span>${message}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add('toast-exit');
+    setTimeout(() => toast.remove(), 300);
+  }, 4000);
+}
+
+// ==================== WALLET ====================
+function connectWallet() {
+  if (state.walletConnected) {
+    disconnectWallet();
+    return;
+  }
+  // Simulate wallet connection
+  state.walletConnected = true;
+  state.walletAddr = '0x' + Array.from({length: 40}, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+  state.balance = 10;
+
+  document.getElementById('connectWalletBtn').innerHTML = '<i class="fa-solid fa-link-slash mr-2"></i>Disconnect';
+  document.getElementById('connectWalletBtn').className = 'btn-outline text-sm';
+  document.getElementById('walletStatus').textContent = 'Connected';
+  document.getElementById('walletStatus').style.background = 'rgba(34,197,94,0.15)';
+  document.getElementById('walletStatus').style.color = 'var(--green-bright)';
+  document.getElementById('walletAddress').textContent = state.walletAddr;
+  updateBalanceDisplay();
+
+  // Add reward transaction
+  addTransaction({ type: 'rewards', desc: 'Welcome Bonus — New User Reward', amount: 10, hash: '0x' + randHex(16) });
+
+  showToast('Wallet connected! 10 दाना welcome bonus credited.', 'success');
+}
+
+function disconnectWallet() {
+  state.walletConnected = false;
+  state.walletAddr = '';
+  state.balance = 0;
+  state.cart = [];
+
+  document.getElementById('connectWalletBtn').innerHTML = '<i class="fa-solid fa-wallet mr-2"></i>Connect Wallet';
+  document.getElementById('connectWalletBtn').className = 'btn-accent text-sm';
+  document.getElementById('walletStatus').textContent = 'Not Connected';
+  document.getElementById('walletStatus').style.background = 'rgba(239,68,68,0.15)';
+  document.getElementById('walletStatus').style.color = 'var(--red)';
+  document.getElementById('walletAddress').textContent = 'Connect to view';
+  updateBalanceDisplay();
+  updateCartBadge();
+  showToast('Wallet disconnected.', 'info');
+}
+
+function updateBalanceDisplay() {
+  document.getElementById('balanceDisplay').textContent = state.balance.toFixed(2);
+  document.getElementById('usdValue').textContent = (state.balance * DANA_RATE).toFixed(2);
+}
+
+function copyAddress() {
+  if (!state.walletAddr) return;
+  navigator.clipboard.writeText(state.walletAddr).then(() => {
+    showToast('Address copied to clipboard.', 'info');
+  });
+}
+
+// ==================== PRODUCTS ====================
+function renderProducts(filter = 'all') {
+  const grid = document.getElementById('productGrid');
+  const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
+
+  grid.innerHTML = filtered.map(p => {
+    const farmer = farmers.find(f => f.id === p.farmer);
+    const inCart = state.cart.find(c => c.productId === p.id);
+    return `
+      <article class="produce-card">
+        <div style="overflow:hidden;position:relative;">
+          <img src="${p.image}" alt="${p.name}" class="card-img" loading="lazy">
+          <div style="position:absolute;top:12px;left:12px;display:flex;gap:6px;">
+            ${p.organic ? '<span class="badge-organic">Organic</span>' : ''}
+            <span class="badge-blockchain">On-Chain</span>
+          </div>
+          <div style="position:absolute;bottom:12px;right:12px;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);padding:4px 10px;border-radius:8px;font-size:11px;color:var(--fg-muted);">
+            <i class="fa-solid fa-cube mr-1"></i>${p.stock} left
+          </div>
+        </div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <img src="${farmer.avatar}" alt="${farmer.name}" class="farmer-avatar" style="width:24px;height:24px;">
+            <span class="text-xs" style="color:var(--fg-muted);">${farmer.name}</span>
+          </div>
+          <h3 class="font-bold text-base mb-1" style="font-family:'Space Grotesk';">${p.name}</h3>
+          <p class="text-xs mb-3" style="color:var(--fg-muted);line-height:1.5;">${p.desc}</p>
+          <div class="flex items-center justify-between">
+            <div>
+              <span style="color:var(--accent);font-weight:700;font-family:'Space Grotesk';font-size:1.1rem;">${p.price}</span>
+              <span style="color:var(--fg-muted);font-size:12px;"> दाना ${p.unit}</span>
+            </div>
+            ${inCart
+              ? `<div class="flex items-center gap-2">
+                  <button class="qty-btn" onclick="updateCartQty(${p.id}, -1)" aria-label="Decrease quantity"><i class="fa-solid fa-minus" style="font-size:10px;"></i></button>
+                  <span style="font-family:'Space Grotesk';font-weight:600;min-width:20px;text-align:center;">${inCart.qty}</span>
+                  <button class="qty-btn" onclick="updateCartQty(${p.id}, 1)" aria-label="Increase quantity"><i class="fa-solid fa-plus" style="font-size:10px;"></i></button>
+                </div>`
+              : `<button class="btn-primary text-xs px-4 py-2" onclick="addToCart(${p.id})" ${!state.walletConnected ? 'disabled title="Connect wallet first"' : ''}>
+                  <i class="fa-solid fa-cart-plus mr-1"></i> Add
+                </button>`
+            }
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function filterProducts(filter, btn) {
+  state.currentFilter = filter;
+  document.querySelectorAll('#filterChips .filter-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderProducts(filter);
+}
+
+// ==================== CART ====================
+function addToCart(productId) {
+  if (!state.walletConnected) {
+    showToast('Please connect your wallet first.', 'warning');
+    return;
+  }
+  const existing = state.cart.find(c => c.productId === productId);
+  if (existing) {
+    existing.qty++;
+  } else {
+    state.cart.push({ productId, qty: 1 });
+  }
+  updateCartBadge();
+  renderProducts(state.currentFilter);
+  const product = products.find(p => p.id === productId);
+  showToast(`${product.name} added to cart.`, 'success');
+}
+
+function updateCartQty(productId, delta) {
+  const item = state.cart.find(c => c.productId === productId);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) {
+    state.cart = state.cart.filter(c => c.productId !== productId);
+  }
+  updateCartBadge();
+  renderProducts(state.currentFilter);
+  renderCartModal();
+}
+
+function updateCartBadge() {
+  const badge = document.getElementById('cartBadge');
+  const total = state.cart.reduce((sum, c) => sum + c.qty, 0);
+  if (total > 0) {
+    badge.style.display = 'flex';
+    badge.textContent = total;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function openCart() {
+  document.getElementById('cartModal').style.display = 'flex';
+  renderCartModal();
+}
+
+function closeCart() {
+  document.getElementById('cartModal').style.display = 'none';
+}
+
+function renderCartModal() {
+  const container = document.getElementById('cartItems');
+  const empty = document.getElementById('cartEmpty');
+  const footer = document.getElementById('cartFooter');
+
+  if (state.cart.length === 0) {
+    container.innerHTML = '';
+    empty.style.display = 'block';
+    footer.style.display = 'none';
+    return;
+  }
+
+  empty.style.display = 'none';
+  footer.style.display = 'block';
+
+  let total = 0;
+  container.innerHTML = state.cart.map(item => {
+    const p = products.find(pr => pr.id === item.productId);
+    const farmer = farmers.find(f => f.id === p.farmer);
+    const lineTotal = p.price * item.qty;
+    total += lineTotal;
+    return `
+      <div class="flex items-center gap-4 py-4" style="border-bottom:1px solid var(--border);">
+        <img src="${p.image}" alt="${p.name}" style="width:56px;height:56px;border-radius:10px;object-fit:cover;">
+        <div class="flex-1 min-w-0">
+          <div class="font-semibold text-sm truncate">${p.name}</div>
+          <div class="text-xs" style="color:var(--fg-muted);">${farmer.name}</div>
+          <div class="flex items-center gap-2 mt-1">
+            <button class="qty-btn" onclick="updateCartQty(${p.id}, -1)"><i class="fa-solid fa-minus" style="font-size:9px;"></i></button>
+            <span style="font-family:'Space Grotesk';font-weight:600;font-size:13px;min-width:16px;text-align:center;">${item.qty}</span>
+            <button class="qty-btn" onclick="updateCartQty(${p.id}, 1)"><i class="fa-solid fa-plus" style="font-size:9px;"></i></button>
+          </div>
+        </div>
+        <div class="text-right">
+          <div style="color:var(--accent);font-weight:700;font-family:'Space Grotesk';">${lineTotal} DANA</div>
+          <button onclick="removeFromCart(${p.id})" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:11px;margin-top:4px;">
+            <i class="fa-solid fa-trash-can mr-1"></i>Remove
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('cartTotal').textContent = total + ' दाना';
+}
+
+function removeFromCart(productId) {
+  state.cart = state.cart.filter(c => c.productId !== productId);
+  updateCartBadge();
+  renderProducts(state.currentFilter);
+  renderCartModal();
+}
+
+// ==================== CHECKOUT ====================
+function checkout() {
+  if (!state.walletConnected) {
+    showToast('Connect your wallet to checkout.', 'warning');
+    return;
+  }
+
+  const total = state.cart.reduce((sum, item) => {
+    const p = products.find(pr => pr.id === item.productId);
+    return sum + (p.price * item.qty);
+  }, 0);
+
+  if (total > state.balance) {
+    showToast('Insufficient दाना balance. Buy more tokens to continue.', 'warning');
+    return;
+  }
+
+  // Process each cart item as a separate transaction
+  state.cart.forEach(item => {
+    const p = products.find(pr => pr.id === item.productId);
+    const farmer = farmers.find(f => f.id === p.farmer);
+    const amount = p.price * item.qty;
+    state.balance -= amount;
+    p.stock -= item.qty;
+
+    addTransaction({
+      type: 'purchases',
+      desc: `${p.name} x${item.qty} — ${farmer.name}`,
+      amount: -amount,
+      hash: '0x' + randHex(16)
+    });
+  });
+
+  const cartCopy = [...state.cart];
+  state.cart = [];
+  updateCartBadge();
+  updateBalanceDisplay();
+  closeCart();
+  renderProducts(state.currentFilter);
+
+  showToast(`Purchase complete! ${cartCopy.length} item(s) via smart contract escrow.`, 'success');
+}
+
+// ==================== TRANSACTIONS ====================
+function addTransaction(tx) {
+  tx.timestamp = Date.now();
+  tx.id = Math.random().toString(36).slice(2, 10);
+  state.transactions.unshift(tx);
+  renderTxList();
+}
+
+function renderTxList() {
+  const container = document.getElementById('txList');
+  const empty = document.getElementById('txEmpty');
+  const filtered = state.currentTxFilter === 'all'
+    ? state.transactions
+    : state.transactions.filter(tx => tx.type === state.currentTxFilter);
+
+  if (filtered.length === 0) {
+    container.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  container.innerHTML = filtered.map(tx => {
+    const isPositive = tx.amount > 0;
+    const iconMap = {
+      purchases: { icon: 'fa-basket-shopping', color: 'var(--red)', bg: 'rgba(239,68,68,0.1)' },
+      transfers: { icon: 'fa-paper-plane', color: '#38bdf8', bg: 'rgba(56,189,248,0.1)' },
+      rewards: { icon: 'fa-gift', color: 'var(--accent)', bg: 'rgba(212,160,23,0.1)' }
+    };
+    const style = iconMap[tx.type] || iconMap.transfers;
+    const timeAgo = getTimeAgo(tx.timestamp);
+
+    return `
+      <div class="tx-row">
+        <div style="width:40px;height:40px;border-radius:12px;background:${style.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <i class="fa-solid ${style.icon}" style="color:${style.color};font-size:14px;"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-medium truncate">${tx.desc}</div>
+          <div class="flex items-center gap-2 mt-1">
+            <code class="text-xs" style="color:var(--fg-muted);">${tx.hash.slice(0, 10)}...</code>
+            <span class="text-xs" style="color:var(--fg-muted);">${timeAgo}</span>
+          </div>
+        </div>
+        <div style="font-family:'Space Grotesk';font-weight:700;color:${isPositive ? 'var(--green-bright)' : 'var(--red)'};">
+          ${isPositive ? '+' : ''}${tx.amount} दाना
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function filterTx(filter, btn) {
+  state.currentTxFilter = filter;
+  document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderTxList();
+}
+
+function getTimeAgo(ts) {
+  const diff = Date.now() - ts;
+  const seconds = Math.floor(diff / 1000);
+  if (seconds < 60) return 'just now';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
+}
+
+// ==================== FARMERS ====================
+function renderFarmers() {
+  const grid = document.getElementById('farmersGrid');
+  grid.innerHTML = farmers.map(f => {
+    const farmerProducts = products.filter(p => p.farmer === f.id);
+    return `
+      <div class="rounded-2xl p-6" style="background:var(--card);border:1px solid var(--border);transition:all 0.3s;" onmouseover="this.style.borderColor='var(--green-dim)';this.style.transform='translateY(-4px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
+        <div class="flex items-center gap-4 mb-4">
+          <img src="${f.avatar}" alt="${f.name}" class="farmer-avatar" style="width:56px;height:56px;">
+          <div>
+            <h3 class="font-bold" style="font-family:'Space Grotesk';">${f.name}</h3>
+            <p class="text-xs" style="color:var(--fg-muted);">${f.farm}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-4 text-xs mb-4" style="color:var(--fg-muted);">
+          <span><i class="fa-solid fa-location-dot mr-1" style="color:var(--green-bright);"></i>${f.location}</span>
+        </div>
+        <p class="text-sm mb-4" style="color:var(--fg-muted);">${f.specialty}</p>
+        <div class="grid grid-cols-3 gap-3 mb-4">
+          <div class="text-center p-2 rounded-lg" style="background:rgba(0,0,0,0.2);">
+            <div style="font-family:'Space Grotesk';font-weight:700;color:var(--accent);">${f.rating}</div>
+            <div class="text-xs" style="color:var(--fg-muted);">Rating</div>
+          </div>
+          <div class="text-center p-2 rounded-lg" style="background:rgba(0,0,0,0.2);">
+            <div style="font-family:'Space Grotesk';font-weight:700;color:var(--fg);">${f.sales}</div>
+            <div class="text-xs" style="color:var(--fg-muted);">Sales</div>
+          </div>
+          <div class="text-center p-2 rounded-lg" style="background:rgba(0,0,0,0.2);">
+            <div style="font-family:'Space Grotesk';font-weight:700;color:var(--fg);">${farmerProducts.length}</div>
+            <div class="text-xs" style="color:var(--fg-muted);">Items</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          ${f.certified ? '<span class="badge-organic"><i class="fa-solid fa-shield-halved mr-1"></i>Certified</span>' : '<span class="text-xs px-3 py-1 rounded-full" style="background:var(--card);border:1px solid var(--border);color:var(--fg-muted);">Pending</span>'}
+          <span class="text-xs" style="color:var(--fg-muted);">Since ${f.joined}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ==================== BUY TOKENS ====================
+function showBuyTokensModal() {
+  if (!state.walletConnected) { showToast('Connect your wallet first.', 'warning'); return; }
+  document.getElementById('buyTokensModal').style.display = 'flex';
+  updateBuyPreview();
+}
+function closeBuyTokens() { document.getElementById('buyTokensModal').style.display = 'none'; }
+
+function updateBuyPreview() {
+  const amount = parseFloat(document.getElementById('buyAmount').value) || 0;
+  const dana = amount / DANA_RATE;
+  document.getElementById('buyPreview').textContent = dana.toFixed(2) + ' दाना';
+}
+
+function buyTokens() {
+  const rupees = parseFloat(document.getElementById('buyAmount').value) || 0;
+  if (rupees < 1) { showToast('Minimum purchase is $1.', 'warning'); return; }
+  const dana = rupees / DANA_RATE;
+  const fee = 2;
+  const net = dana - fee;
+  state.balance += net;
+  updateBalanceDisplay();
+  closeBuyTokens();
+  addTransaction({ type: 'transfers', desc: `Purchased ${net.toFixed(2)} दाना via fiat`, amount: net, hash: '0x' + randHex(16) });
+  showToast(`Successfully purchased ${net.toFixed(2)} दाना tokens.`, 'success');
+}
+
+// ==================== SEND TOKENS ====================
+function showSendTokensModal() {
+  if (!state.walletConnected) { showToast('Connect your wallet first.', 'warning'); return; }
+  document.getElementById('sendTokensModal').style.display = 'flex';
+}
+function closeSendTokens() { document.getElementById('sendTokensModal').style.display = 'none'; }
+
+function sendTokens() {
+  const addr = document.getElementById('sendAddress').value.trim();
+  const amount = parseFloat(document.getElementById('sendAmount').value) || 0;
+  if (!addr || addr.length < 10) { showToast('Enter a valid wallet address.', 'warning'); return; }
+  if (amount < 1) { showToast('Minimum send amount is 1 दाना.', 'warning'); return; }
+  if (amount > state.balance) { showToast('Insufficient balance.', 'warning'); return; }
+
+  state.balance -= amount;
+  updateBalanceDisplay();
+  closeSendTokens();
+  addTransaction({ type: 'transfers', desc: `Sent to ${addr.slice(0, 10)}...${addr.slice(-6)}`, amount: -amount, hash: '0x' + randHex(16) });
+  showToast(`Sent ${amount} दाना successfully.`, 'success');
+  document.getElementById('sendAddress').value = '';
+  document.getElementById('sendAmount').value = '10';
+}
+
+// ==================== SMART CONTRACT DEMO ====================
+function runContractDemo() {
+  const btn = document.getElementById('runContractBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Executing...';
+
+  const steps = document.querySelectorAll('#scSteps .sc-step');
+  const logEl = document.getElementById('scLog');
+  const logContent = document.getElementById('scLogContent');
+  logEl.style.display = 'block';
+  logContent.innerHTML = '';
+
+  const logs = [
+    '> tx.initiateEscrow({ buyer: "0xUser...", amount: 45, token: "दाना" })',
+    '> Contract: Escrow locked — 45 दाना held in 0x7a3F...e91D',
+    '> tx.verifyListing({ productId: 1, farmerSig: "0xAb12..." })',
+    '> Oracle: Product data verified, farmer signature valid',
+    '> emit DeliveryStarted({ farmer: "0xElena...", eta: "2h" })',
+    '> emit DeliveryConfirmed({ buyer: "0xUser...", quality: "verified" })',
+    '> tx.releaseFunds({ to: "0xElena...", amount: 45 })',
+    '> Contract: 45 दाना transferred — Escrow closed',
+    '> Gas used: 84,210 | Block: #18,429,731'
+  ];
+
+  // Reset steps
+  steps.forEach(s => { s.classList.remove('active', 'done'); });
+
+  let stepIdx = 0;
+  let logIdx = 0;
+
+  function nextStep() {
+    if (stepIdx < steps.length) {
+      // Mark previous as done
+      if (stepIdx > 0) steps[stepIdx - 1].classList.remove('active');
+      if (stepIdx > 0) steps[stepIdx - 1].classList.add('done');
+      steps[stepIdx].classList.add('active');
+      stepIdx++;
+      setTimeout(nextStep, 900);
+    } else {
+      // Finish
+      steps[stepIdx - 1].classList.remove('active');
+      steps[stepIdx - 1].classList.add('done');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-rotate-right mr-2"></i>Replay';
+      showToast('Smart contract execution completed successfully.', 'success');
+    }
+  }
+
+  function addLog() {
+    if (logIdx < logs.length) {
+      logContent.innerHTML += logs[logIdx] + '\n';
+      logContent.scrollTop = logContent.scrollHeight;
+      logIdx++;
+      setTimeout(addLog, 500);
+    }
+  }
+
+  nextStep();
+  setTimeout(addLog, 300);
+}
+
+// ==================== UTILITIES ====================
+function randHex(len) {
+  return Array.from({ length: len }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+}
+
+function scrollToSection(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+}
+
+// Smooth scroll for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', (e) => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+});
+
+// Nav background on scroll
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('.nav-glass');
+  if (window.scrollY > 50) {
+    nav.style.background = 'rgba(10, 15, 10, 0.95)';
+  } else {
+    nav.style.background = 'rgba(10, 15, 10, 0.8)';
+  }
+});
+</script>
+</body>
+</html>
